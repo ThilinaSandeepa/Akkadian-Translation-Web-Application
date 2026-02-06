@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Old Akkadian → English Translator</title>
+    <meta
+      name="description"
+      content="AI-powered translation of 4,000-year-old Akkadian cuneiform texts to English"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0e1a;
+        --bg-pattern: rgba(212, 175, 55, 0.03);
+        --panel: #111a33;
+        --panel2: #0f1730;
+        --text: #e7ecff;
+        --muted: #aab4e6;
+        --border: rgba(255, 255, 255, 0.08);
+        --accent: #7c5cff;
+        --accent2: #5c8cff;
+        --gold: #d4af37;
+        --gold-dim: rgba(212, 175, 55, 0.15);
+        --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "DM Sans",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        position: relative;
+        min-height: 100vh;
+      }
+
+      /* Cuneiform-inspired background pattern */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(124, 92, 255, 0.12) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(212, 175, 55, 0.08) 0%,
+            transparent 50%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 100px,
+            var(--bg-pattern) 100px,
+            var(--bg-pattern) 101px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 100px,
+            var(--bg-pattern) 100px,
+            var(--bg-pattern) 101px
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .wrap {
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 50px 40px;
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 0.8s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Navigation */
+      nav {
+        display: flex;
+        gap: 32px;
+        margin-bottom: 50px;
+        align-items: center;
+        animation: slideInDown 0.6s ease-out;
+      }
+
+      @keyframes slideInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .logo {
+        font-family: "Crimson Pro", serif;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--gold);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-right: auto;
+      }
+
+      .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--gold), #b8962e);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+
+      nav a {
+        color: #a8b4ff;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 15px;
+        letter-spacing: 0.3px;
+        position: relative;
+        padding: 6px 0;
+        transition: color 0.3s ease;
+      }
+
+      nav a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--gold));
+        transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      nav a:hover {
+        color: #e7ecff;
+      }
+      nav a:hover::after {
+        width: 100%;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 36px;
+        animation: fadeIn 1s ease-out 0.2s backwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .title {
+        flex: 1;
+      }
+
+      h1 {
+        font-family: "Crimson Pro", serif;
+        font-size: 48px;
+        font-weight: 600;
+        margin-bottom: 14px;
+        background: linear-gradient(
+          135deg,
+          #e7ecff 0%,
+          var(--gold) 50%,
+          #a8b4ff 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -1.5px;
+        line-height: 1.1;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.6;
+        max-width: 60ch;
+      }
+
+      .pill {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        padding: 12px 20px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        background: linear-gradient(
+          135deg,
+          rgba(212, 175, 55, 0.12),
+          rgba(124, 92, 255, 0.08)
+        );
+        border-radius: 999px;
+        color: var(--gold);
+        font-size: 13px;
+        white-space: nowrap;
+        font-weight: 500;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+        animation: fadeIn 1s ease-out 0.4s backwards;
+      }
+
+      /* Grid layout */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: stretch;
+        margin-top: 24px;
+      }
+
+      /* Cards */
+      .card {
+        background: linear-gradient(
+          135deg,
+          rgba(17, 26, 51, 0.85) 0%,
+          rgba(17, 26, 51, 0.5) 100%
+        );
+        border: 1px solid rgba(124, 92, 255, 0.2);
+        border-radius: 24px;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+        overflow: hidden;
+        position: relative;
+        backdrop-filter: blur(10px);
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: cardEntrance 0.8s ease-out backwards;
+      }
+
+      @keyframes cardEntrance {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .card:nth-child(1) {
+        animation-delay: 0.5s;
+      }
+      .card:nth-child(2) {
+        animation-delay: 0.6s;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          var(--accent),
+          transparent
+        );
+        animation: shimmer 4s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(212, 175, 55, 0.35);
+        box-shadow:
+          0 30px 80px rgba(124, 92, 255, 0.15),
+          0 0 30px rgba(212, 175, 55, 0.1);
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 700;
+      }
+
+      .cardHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        background: rgba(0, 0, 0, 0.25);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+      }
+
+      .cardBody {
+        padding: 24px;
+      }
+
+      /* Textarea with monospace for Akkadian */
+      textarea {
+        width: 100%;
+        height: 260px;
+        resize: vertical;
+        border-radius: 14px;
+        border: 1px solid rgba(124, 92, 255, 0.2);
+        background: rgba(0, 0, 0, 0.35);
+        color: var(--text);
+        padding: 16px;
+        font-size: 15px;
+        line-height: 1.7;
+        outline: none;
+        font-family: "JetBrains Mono", monospace;
+        transition: all 0.3s ease;
+      }
+
+      textarea::placeholder {
+        font-family: "DM Sans", sans-serif;
+        color: rgba(170, 180, 230, 0.5);
+      }
+
+      textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+        background: rgba(0, 0, 0, 0.45);
+      }
+
+      /* Output area */
+      .out {
+        min-height: 260px;
+        border-radius: 14px;
+        border: 1px solid rgba(124, 92, 255, 0.2);
+        background: rgba(0, 0, 0, 0.35);
+        padding: 16px;
+        font-size: 15px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        transition: all 0.3s ease;
+      }
+
+      .out.loading {
+        background: linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.35),
+          rgba(124, 92, 255, 0.08),
+          rgba(0, 0, 0, 0.35)
+        );
+        background-size: 200% 100%;
+        animation: skeleton 1.5s infinite;
+      }
+
+      @keyframes skeleton {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Buttons */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+        align-items: center;
+      }
+
+      button,
+      a.btn {
+        appearance: none;
+        border: 1px solid rgba(124, 92, 255, 0.3);
+        background: rgba(124, 92, 255, 0.08);
+        color: var(--text);
+        padding: 12px 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, var(--gold), #b8962e);
+        border-color: var(--gold);
+        color: #0a0e1a;
+        box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+      }
+
+      button.primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(212, 175, 55, 0.4);
+      }
+
+      button:hover,
+      a.btn:hover {
+        background: rgba(124, 92, 255, 0.15);
+        border-color: rgba(124, 92, 255, 0.4);
+        transform: translateY(-2px);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+        margin-top: 12px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 16px;
+      }
+
+      .kbd {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        background: rgba(212, 175, 55, 0.1);
+        color: var(--gold);
+        font-weight: 500;
+      }
+
+      .hint-box {
+        margin-top: 14px;
+        padding: 12px 16px;
+        background: rgba(212, 175, 55, 0.05);
+        border: 1px solid rgba(212, 175, 55, 0.15);
+        border-left: 3px solid var(--gold);
+        border-radius: 8px;
+        font-size: 13px;
+        color: #c9b896;
+        line-height: 1.5;
+      }
+
+      /* Status messages */
+      #status {
+        transition: all 0.3s ease;
+      }
+
+      #status.success {
+        color: #4ade80;
+      }
+      #status.error {
+        color: #f87171;
+      }
+
+      /* Decorative elements */
+      .deco-circle {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(212, 175, 55, 0.1);
+        pointer-events: none;
+      }
+
+      .deco-circle-1 {
+        width: 300px;
+        height: 300px;
+        top: -150px;
+        right: -50px;
+        animation: float 20s infinite ease-in-out;
+      }
+
+      .deco-circle-2 {
+        width: 250px;
+        height: 250px;
+        bottom: -125px;
+        left: -50px;
+        animation: float 15s infinite ease-in-out reverse;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        33% {
+          transform: translate(20px, -20px) rotate(3deg);
+        }
+        66% {
+          transform: translate(-15px, 15px) rotate(-3deg);
+        }
+      }
+
+      /* Cuneiform decorative symbol */
+      .cuneiform-deco {
+        position: absolute;
+        font-size: 120px;
+        opacity: 0.03;
+        color: var(--gold);
+        pointer-events: none;
+        font-family: serif;
+      }
+
+      .cuneiform-deco-1 {
+        top: 20%;
+        right: 5%;
+        transform: rotate(15deg);
+      }
+      .cuneiform-deco-2 {
+        bottom: 10%;
+        left: 5%;
+        transform: rotate(-10deg);
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .wrap {
+          padding: 40px 24px;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        nav {
+          gap: 20px;
+          margin-bottom: 40px;
+        }
+        header {
+          flex-direction: column;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        textarea,
+        .out {
+          height: 220px;
+          min-height: 220px;
+        }
+        .cardBody {
+          padding: 20px;
+        }
+        .row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .logo {
+          margin-right: 0;
+          margin-bottom: 16px;
+        }
+        nav {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <span class="cuneiform-deco cuneiform-deco-1">𒀀</span>
+    <span class="cuneiform-deco cuneiform-deco-2">𒁹</span>
+
+    <div class="wrap">
+      <nav>
+        <a href="/" class="logo">
+          <span class="logo-icon">𒀭</span>
+          Akkadian AI
+        </a>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+
+      <header>
+        <div class="title">
+          <h1>Old Akkadian → English Translator</h1>
+          <p class="subtitle">
+            Translate 4,000-year-old cuneiform texts using AI-powered neural
+            translation.
+          </p>
+          <div class="hint-box">
+            <strong>Tip:</strong> Press <span class="kbd">Ctrl</span> +
+            <span class="kbd">Enter</span> to translate
+          </div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <div class="deco-circle deco-circle-1"></div>
+          <div class="cardHeader">
+            <h2>📜 Akkadian Input</h2>
+            <button id="btnSample">Load Sample</button>
+          </div>
+          <div class="cardBody">
+            <textarea
+              id="input"
+              placeholder="Paste Akkadian transliteration here…"
+              spellcheck="false"
+            ></textarea>
+            <div class="actions">
+              <button class="primary" id="btnTranslate">⚡ Translate</button>
+              <button id="btnClear">Clear</button>
+            </div>
+            <p class="small" id="status"></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="deco-circle deco-circle-2"></div>
+          <div class="cardHeader">
+            <h2>📖 English Output</h2>
+            <button id="btnCopy">Copy</button>
+          </div>
+          <div class="cardBody">
+            <div class="out" id="output" aria-live="polite"></div>
+
+            <div class="row">
+              <div class="actions" style="margin-top: 0">
+                <a class="btn" href="/download/model.pkl">Download .pkl</a>
+                <a class="btn" href="/download/model.json">Download .json</a>
+              </div>
+              <div class="small" id="dlHint">
+                Model files in <span class="kbd">app/models/</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(msg, type = "") {
+        const el = $("status");
+        el.textContent = msg || "";
+        el.className = type;
+      }
+
+      async function loadMetadata() {
+        try {
+          const r = await fetch("/api/metadata");
+          if (!r.ok) throw new Error("metadata failed");
+          const m = await r.json();
+          const words = m.total_words ?? "—";
+          const phrases = m.total_phrases ?? "—";
+          const sents = m.total_sentences ?? "—";
+          $("metaPill").textContent =
+            `${words} words • ${phrases} phrases • ${sents} sentences`;
+        } catch (e) {
+          $("metaPill").textContent = "Model loaded";
+        }
+      }
+
+      async function translate() {
+        const text = $("input").value.trim();
+        if (!text) {
+          $("output").textContent = "";
+          setStatus("Paste a transliteration first.", "error");
+          return;
+        }
+        $("btnTranslate").disabled = true;
+        $("output").classList.add("loading");
+        $("output").textContent = "";
+        setStatus("Translating…");
+
+        try {
+          const r = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          const data = await r.json();
+          $("output").textContent = (data.translation || "").trim();
+          setStatus("✓ Translation complete", "success");
+        } catch (e) {
+          setStatus(
+            "Translation failed. Check if backend is running.",
+            "error",
+          );
+        } finally {
+          $("output").classList.remove("loading");
+          $("btnTranslate").disabled = false;
+        }
+      }
+
+      function loadSample() {
+        $("input").value =
+          `me-+e-er mup-pÃ¬-ni a-na kÃ -ar kÃ -ar-ma Ãº wa-bar-ra-tim aÃ©-biâ€ž-lÃ¡ KÃ™.AN lu a-na DAM.GÃ€R-ru-tim i-dÃ­-in au-mÃ¬ a-wi-lim lu-up-ta-nim`;
+        setStatus("Sample loaded.", "success");
+      }
+
+      function clearAll() {
+        $("input").value = "";
+        $("output").textContent = "";
+        setStatus("");
+      }
+
+      async function copyOut() {
+        const t = $("output").textContent;
+        if (!t) return setStatus("Nothing to copy.", "error");
+        await navigator.clipboard.writeText(t);
+        setStatus("✓ Copied to clipboard!", "success");
+      }
+
+      $("btnTranslate").addEventListener("click", translate);
+      $("btnSample").addEventListener("click", loadSample);
+      $("btnClear").addEventListener("click", clearAll);
+      $("btnCopy").addEventListener("click", copyOut);
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          translate();
+        }
+      });
+
+      loadMetadata();
+    </script>
+  </body>
+</html>
